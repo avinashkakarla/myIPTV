@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>My IP TV</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div id="app">
+    <header class="top-bar">
+      <div class="brand">
+        <span class="brand-dot"></span>
+        <h1>My IP TV</h1>
+        <span id="channel-count" class="badge">0 channels</span>
+      </div>
+      <div id="top-clock" class="top-clock"></div>
+      <div class="header-actions">
+        <button id="btn-refresh" class="btn focusable" data-nav="header">Refresh</button>
+        <button id="btn-settings" class="btn btn-secondary focusable" data-nav="header">Settings</button>
+      </div>
+    </header>
+
+    <!-- 10-Foot Filter Bar -->
+    <section class="filter-bar" aria-label="Channel Filters">
+      <input
+        id="search-input"
+        class="filter-input focusable"
+        type="text"
+        placeholder="Search channels..."
+        data-nav="filter"
+      />
+      <select id="language-select" class="filter-select focusable" data-nav="filter" aria-label="Language">
+        <option value="Telugu" selected>Telugu</option>
+        <option value="">All Languages</option>
+        <option value="Hindi">Hindi</option>
+        <option value="English">English</option>
+        <option value="Tamil">Tamil</option>
+        <option value="Kannada">Kannada</option>
+        <option value="Malayalam">Malayalam</option>
+        <option value="Marathi">Marathi</option>
+        <option value="Bengali">Bengali</option>
+        <option value="Gujarati">Gujarati</option>
+        <option value="Punjabi">Punjabi</option>
+        <option value="Odia">Odia</option>
+        <option value="Urdu">Urdu</option>
+        <option value="Bhojpuri">Bhojpuri</option>
+        <option value="Assamese">Assamese</option>
+        <option value="Nepali">Nepali</option>
+      </select>
+      <select id="quality-select" class="filter-select focusable" data-nav="filter" aria-label="Quality">
+        <option value="high" selected>Quality: High</option>
+        <option value="medium">Quality: Medium</option>
+        <option value="low">Quality: Low</option>
+        <option value="auto">Quality: Auto</option>
+      </select>
+      <select id="category-select" class="filter-select focusable" data-nav="filter" aria-label="Category">
+        <option value="All" selected>All Categories</option>
+        <option value="Entertainment">Entertainment</option>
+        <option value="Movies">Movies</option>
+        <option value="News">News</option>
+        <option value="Music">Music</option>
+        <option value="Sports">Sports</option>
+        <option value="Bhakthi">Bhakthi</option>
+        <option value="Kids">Kids</option>
+      </select>
+      <select id="family-select" class="filter-select focusable" data-nav="filter" aria-label="Broadcast Family">
+        <option value="All" selected>All Broadcasters</option>
+        <option value="ETV">ETV</option>
+        <option value="Sun / Gemini">Sun / Gemini</option>
+        <option value="Star / Maa">Star / Maa</option>
+        <option value="Zee">Zee</option>
+        <option value="News & Free">News &amp; Free</option>
+      </select>
+    </section>
+
+    <!-- Provider Quick-Filter Pills -->
+    <section id="provider-bar" class="provider-bar" aria-label="Providers">
+      <button class="pill active focusable" data-provider="All" data-nav="provider">All</button>
+      <button class="pill focusable" data-provider="ETV" data-nav="provider">ETV</button>
+      <button class="pill focusable" data-provider="Star / Maa" data-nav="provider">Star / Maa</button>
+      <button class="pill focusable" data-provider="Sun / Gemini" data-nav="provider">Sun / Gemini</button>
+      <button class="pill focusable" data-provider="Zee" data-nav="provider">Zee</button>
+      <button class="pill focusable" data-provider="News & Free" data-nav="provider">News &amp; Free</button>
+    </section>
+
+    <div class="content-layout">
+      <main id="main-content">
+        <div id="status-view" class="status-view hidden">
+          <p id="status-message">Loading channels...</p>
+          <div class="status-actions">
+            <button id="btn-retry" class="btn focusable hidden" data-nav="status">Retry</button>
+            <button id="btn-status-settings" class="btn btn-secondary focusable hidden" data-nav="status">Settings</button>
+          </div>
+        </div>
+
+        <div id="channel-grid" class="channel-grid" aria-label="Channels"></div>
+      </main>
+
+      <aside id="right-sidebar" class="right-sidebar" aria-label="Panchangam, EPG, Recently Played and Most Watched">
+        <div class="sidebar-section panchangam-box">
+          <h2>ॐ కాల గణన</h2>
+          <div id="panchangam-table" class="panchangam-table"></div>
+        </div>
+        <div class="sidebar-section epg-sidebar-box">
+          <h2>Schedule (Now &amp; Next)</h2>
+          <div id="sidebar-epg-ch" class="sidebar-epg-ch">Select a channel</div>
+          <div id="sidebar-epg-grid" class="epg-grid"></div>
+        </div>
+        <div class="sidebar-bottom-row">
+          <div class="sidebar-section sidebar-col">
+            <h2>Recently Played</h2>
+            <div id="recent-list" class="sidebar-list"></div>
+          </div>
+          <div class="sidebar-section sidebar-col">
+            <h2>Most Watched</h2>
+            <div id="most-watched-list" class="sidebar-list"></div>
+          </div>
+        </div>
+      </aside>
+    </div>
+  </div>
+
+  <!-- Settings Modal -->
+  <div id="settings-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="settings-title">
+    <div class="modal-card">
+      <h2 id="settings-title">Server Settings</h2>
+      <p class="modal-desc">Configure your local JioTV Go server address.</p>
+      <label class="input-label" for="server-url-input">Server URL</label>
+      <input
+        id="server-url-input"
+        class="text-input focusable"
+        type="url"
+        placeholder="http://192.168.1.22:5001"
+        data-nav="modal"
+      />
+      <label class="input-label" for="ui-scale-select">UI Size (Zoom)</label>
+      <select id="ui-scale-select" class="text-input focusable" data-nav="modal">
+        <option value="1">Normal (100%)</option>
+        <option value="1.15">Large (115%)</option>
+        <option value="1.3">Extra Large (130%)</option>
+      </select>
+      <div class="modal-actions">
+        <button id="btn-save-settings" class="btn focusable" data-nav="modal">Save &amp; Reload</button>
+        <button id="btn-cancel-settings" class="btn btn-secondary focusable" data-nav="modal">Cancel</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Fullscreen Player Overlay -->
+  <div id="player-overlay" class="player-overlay hidden">
+    <iframe
+      id="player-frame"
+      title="JioTV Player"
+      allow="autoplay; encrypted-media; fullscreen"
+      allowfullscreen
+    ></iframe>
+    <div id="player-hud" class="player-hud">
+      <div class="hud-top">
+        <div class="hud-left">
+          <button id="btn-player-back" class="btn btn-secondary focusable" data-nav="hud">&#8592; Back to Channels</button>
+          <button id="btn-quick-view" class="btn focusable" data-nav="hud">Guide</button>
+          <button id="btn-schedule" class="btn btn-secondary focusable" data-nav="hud">Schedule</button>
+        </div>
+        <div class="hud-epg">
+          <span id="player-clock" class="hud-clock"></span>
+          <span id="player-now-name" class="hud-title"></span>
+          <span id="player-epg-info" class="hud-epg-sub"></span>
+        </div>
+      </div>
+      <div id="dth-bar" class="dth-bar"></div>
+    </div>
+
+    <!-- Guide Overlay (over live stream) -->
+    <div id="quick-view-overlay" class="quick-view-overlay hidden" role="dialog" aria-modal="true" aria-label="TV Guide">
+      <div class="qv-panel">
+        <div class="qv-header">
+          <h2>TV Guide</h2>
+          <div class="qv-header-right">
+            <select id="qv-lang-select" class="filter-select focusable" data-nav="qv-lang" aria-label="Guide Language">
+              <option value="Telugu">Telugu</option>
+              <option value="">All Languages</option>
+              <option value="Hindi">Hindi</option>
+              <option value="English">English</option>
+              <option value="Tamil">Tamil</option>
+              <option value="Kannada">Kannada</option>
+              <option value="Malayalam">Malayalam</option>
+              <option value="Marathi">Marathi</option>
+              <option value="Bengali">Bengali</option>
+              <option value="Gujarati">Gujarati</option>
+              <option value="Punjabi">Punjabi</option>
+            </select>
+            <button id="btn-close-qv" class="btn btn-secondary focusable" data-nav="qv-close">Close</button>
+          </div>
+        </div>
+        <div id="qv-tabs" class="qv-tabs">
+          <button class="pill active focusable" data-cat="All" data-nav="qv-tab"><svg class="tab-ico" viewBox="0 0 24 24" fill="currentColor"><path d="M4 4h7v7H4V4zm9 0h7v7h-7V4zM4 13h7v7H4v-7zm9 0h7v7h-7v-7z"/></svg>All</button>
+          <button class="pill focusable" data-cat="News" data-nav="qv-tab"><svg class="tab-ico" viewBox="0 0 24 24" fill="currentColor"><path d="M4 5h16a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2zm2 4v2h6V9H6zm0 4v2h12v-2H6zm8-4v2h4V9h-4z"/></svg>News</button>
+          <button class="pill focusable" data-cat="Entertainment" data-nav="qv-tab"><svg class="tab-ico" viewBox="0 0 24 24" fill="currentColor"><path d="M21 6H3a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h6v2h6v-2h6a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2z"/></svg>Entertainment</button>
+          <button class="pill focusable" data-cat="Movies" data-nav="qv-tab"><svg class="tab-ico" viewBox="0 0 24 24" fill="currentColor"><path d="M4 4h16a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2zm6 4v8l6-4-6-4z"/></svg>Movies</button>
+          <button class="pill focusable" data-cat="Sports" data-nav="qv-tab"><svg class="tab-ico" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm1 17.93V18h-2v1.93A8.01 8.01 0 0 1 4.07 13H6v-2H4.07A8.01 8.01 0 0 1 11 4.07V6h2V4.07A8.01 8.01 0 0 1 19.93 11H18v2h1.93A8.01 8.01 0 0 1 13 19.93z"/></svg>Sports</button>
+          <button class="pill focusable" data-cat="Music" data-nav="qv-tab"><svg class="tab-ico" viewBox="0 0 24 24" fill="currentColor"><path d="M12 3v10.55A4 4 0 1 0 14 17V7h4V3h-6z"/></svg>Music</button>
+          <button class="pill focusable" data-cat="Bhakthi" data-nav="qv-tab"><svg class="tab-ico" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.4 7.4h7.6l-6 4.6 2.3 7-6.3-4.6-6.3 4.6 2.3-7-6-4.6h7.6z"/></svg>Bhakthi</button>
+          <button class="pill focusable" data-cat="Kids" data-nav="qv-tab"><svg class="tab-ico" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm-3.5 8a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3zm7 0a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3zm-3.5 7.5c-2.33 0-4.32-1.45-5.12-3.5h10.24c-.8 2.05-2.79 3.5-5.12 3.5z"/></svg>Kids</button>
+        </div>
+        <div id="qv-grid" class="qv-grid"></div>
+      </div>
+    </div>
+
+    <!-- Full Channel Schedule Overlay -->
+    <div id="schedule-overlay" class="quick-view-overlay hidden" role="dialog" aria-modal="true" aria-label="Channel Schedule">
+      <div class="qv-panel">
+        <div class="qv-header">
+          <h2 id="schedule-title">Channel Schedule</h2>
+          <button id="btn-close-schedule" class="btn btn-secondary focusable" data-nav="sched-close">Close</button>
+        </div>
+        <div id="schedule-list" class="schedule-list"></div>
+      </div>
+    </div>
+
+    <!-- Channel Number OSD -->
+    <div id="ch-num-osd" class="ch-num-osd hidden"></div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>

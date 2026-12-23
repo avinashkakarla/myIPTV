@@ -1,0 +1,15 @@
+{
+  "id": "com.avinash.jiotv",
+  "version": "1.0.17",
+  "vendor": "Avinash",
+  "type": "web",
+  "main": "index.html",
+  "title": "My IP TV",
+  "icon": "icon.png",
+  "largeIcon": "largeIcon.png",
+  "disableBackHistoryAPI": true,
+  "bgColor": "#0b0f19",
+  "iconColor": "#0b0f19",
+  "resolution": "1920x1080",
+  "handlesRelaunch": true
+}
